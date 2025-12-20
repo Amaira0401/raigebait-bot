@@ -114,129 +114,173 @@
   </div>
 
   <script>
-    const messages = document.getElementById('messages');
-    const moodLabel = document.getElementById('mood');
-    const input = document.getElementById('input');
+ <script>
+  const messages = document.getElementById('messages');
+  const moodLabel = document.getElementById('mood');
+  const input = document.getElementById('input');
 
-    const responses = {
-      greeting: [
-        "Oh great, a greeting. Thrilling.",
-        "We already said hi. Keep up.",
-        "If you greet me one more time, I’m leaving."
-      ],
-      help: [
-        "Help? From me? That’s your plan?",
-        "Google is right there idiot",
-        "You seem lost. Unsurprising.",
-        "I could help. I won’t.",
-        "Listen carefully. IDAF"
-      ],
-      insult: [
-        "Bold words for someone typing them.",
-        "You really thought that landed.",
-        "I’ve been insulted better by toddlers.",
-        "Yeah right",
-        "Thats the best you got?",
-        "stupid."
-      ],
-      confused: [
-        "Yeah, that confusion checks out.",
-        "You look lost. Emotionally too.",
-        "Thinking is hard, huh?",
-        "Do you think I care?"
-      ],
-      short: [
-        "One word? Incredible effort.",
-        "Say less. Actually say more.",
-        "That’s all?",
-        "Lazy. Dumb. What else are you?"
-      ],
-      long: [
-        "I’m not reading all that.",
-        "That was a lot of typing for nothing.",
-        "You could’ve summarized. You didn’t.",
-        "That was a waste of electricity"
-      ],
-      default: [
-        "That ain’t it.",
-        "Try again. Or don’t.",
-        "This conversation is declining.",
-        "OH MY GOD WHATS THAT CREATURE",
-        "IDGAF",
-        "Moron",
-        "IDC"
-      ]
-    };
+  const responses = {
+    greeting: [
+      "Oh great, a greeting. Thrilling.",
+      "We already said hi. Keep up.",
+      "If you greet me one more time, I’m leaving."
+      "Be original"
+    ],
+    help: [
+      "Help? From me? That’s your plan?",
+      "Google is right there, genius.",
+      "You seem lost. Unsurprising.",
+      "I could help. I won’t.",
+      "Listen carefully. I do not care.",
+      "You are so useless. Seriously"
+    ],
+    insult: [
+      "Bold words for someone typing them.",
+      "You really thought that landed.",
+      "I’ve been insulted better by toddlers.",
+      "That was weak.",
+      "Try harder. Or don’t."
+    ],
+    confused: [
+      "Yeah, that confusion checks out.",
+      "You look lost. Emotionally too.",
+      "Thinking is hard, huh?",
+      "Do you think I care?",
+      "Idiot, google is right there"
+    ],
+    short: [
+      "One word? Incredible effort.",
+      "Say less. Actually say more.",
+      "That’s all?",
+      "Minimalism isn’t your strength."
+    ],
+    long: [
+      "I’m not reading all that.",
+      "That was a lot of typing for nothing.",
+      "You could’ve summarized. You didn’t.",
+      "That was a waste of electricity."
+    ],
+    repeat: [
+      "You already asked that.",
+      "Repeating yourself won’t help.",
+      "Same question. Same disappointment.",
+      "We’re looping. Embarrassing."
+    ],
+    rage: [
+      "Stop yelling.",
+      "Calm down. This is sad.",
+      "All caps won’t save you.",
+      "You good? Because this isn’t.",
+      "Get some manners dumbo",
+      "Idc, go eat ice or smth"
+    ],
+    default: [
+      "That ain’t it.",
+      "Try again.",
+      "This conversation is declining.",
+      "I’ve heard better thoughts from silence.",
+      "Disappointing, honestly.",
+      "IDGAF",
+      "IDC",
+      "Your family is disappointed"
+    ]
+  };
 
-    const moods = {
-      sarcastic: "sarcastic",
-      brutal: "brutal",
-      passive: "passive"
-    };
+  const moods = { sarcastic: "sarcastic", brutal: "brutal", passive: "passive" };
 
-    let currentMood = moods.sarcastic;
-    let messageCount = 0;
+  let currentMood = moods.sarcastic;
+  let messageCount = 0;
+  let lastIntent = null;
+  let repeatCount = 0;
+  let rageCounter = 0;
+  let seriouslyCooldown = 0;
 
-    const responseIndex = {
-      greeting: 0,
-      question: 0,
-      short: 0,
-      long: 0,
-      default: 0
-    };
+  const responseIndex = {};
 
-    function addMsg(text, className) {
-      const div = document.createElement('div');
-      div.className = `msg ${className}`;
-      div.textContent = text;
-      messages.appendChild(div);
-      messages.scrollTop = messages.scrollHeight;
-    }
+  function nextResponse(intent) {
+    if (!responseIndex[intent]) responseIndex[intent] = 0;
+    const pool = responses[intent];
+    const reply = pool[responseIndex[intent]];
+    responseIndex[intent] = (responseIndex[intent] + 1) % pool.length;
+    return reply;
+  }
 
-    function sendMsg() {
-      const text = input.value.trim();
-      if (!text) return;
-      addMsg(text, 'user');
-      input.value = '';
-      messageCount++;
+  function addMsg(text, className) {
+    const div = document.createElement('div');
+    div.className = `msg ${className}`;
+    div.textContent = text;
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+  }
 
-      setTimeout(() => {
-        let intent = 'default';
+  function detectIntent(text) {
+    if (/^[A-Z\s?!]+$/.test(text) || /\?{3,}/.test(text)) return "rage";
+    if (/hi|hello|hey/i.test(text)) return "greeting";
+    if (/help|how do i|what do i/i.test(text)) return "help";
+    if (/stupid|dumb|idiot|suck|moron|fuck/i.test(text)) return "insult";
+    if (/why|what|how/i.test(text) && text.endsWith("?")) return "confused";
+    if (text.split(" ").length <= 2) return "short";
+    if (text.length > 80) return "long";
+    return "default";
+  }
 
-        if (/hi|hello|hey/i.test(text)) intent = 'greeting';
-        else if (/help|how do i|what do i/i.test(text)) intent = 'help';
-        else if (/stupid|dumb|idiot|suck|moron|fuck/i.test(text)) intent = 'insult';
-        else if (/why|what|how/i.test(text) && text.endsWith('?')) intent = 'confused';
-        else if (text.split(' ').length <= 2) intent = 'short';
-        else if (text.length > 80) intent = 'long';
+  function sendMsg() {
+    const text = input.value.trim();
+    if (!text) return;
 
-        if (messageCount > 6) currentMood = moods.brutal;
-        if (messageCount > 12) currentMood = moods.passive;
-        moodLabel.textContent = `(${currentMood})`;
+    addMsg(text, "user");
+    input.value = "";
+    messageCount++;
 
-        const pool = responses[intent];
-        const idx = responseIndex[intent] || 0;
-        let reply = pool[idx];
+    setTimeout(() => {
+      let intent = detectIntent(text);
 
-        if (currentMood === moods.brutal) reply += " Seriously.";
-        if (currentMood === moods.passive) reply = "Cool. Anyway. " + reply;
+      if (intent === lastIntent) repeatCount++;
+      else repeatCount = 0;
 
-        responseIndex[intent] = (idx + 1) % pool.length;
-        addMsg(reply, 'bot');
-      }, 350);
-    }
+      if (repeatCount >= 2) intent = "repeat";
+      if (intent === "rage") rageCounter = 3;
 
-    function resetChat() {
-      messages.innerHTML = '';
-      for (let key in responseIndex) responseIndex[key] = 0;
-      messageCount = 0;
-      currentMood = moods.sarcastic;
-      addMsg("Chat reset. Personality restored. Unfortunately.", 'bot');
-    }
+      lastIntent = intent;
 
-    input.addEventListener('keydown', e => {
-      if (e.key === 'Enter') sendMsg();
-    });
+      if (messageCount > 6) currentMood = moods.brutal;
+      if (messageCount > 12) currentMood = moods.passive;
+      moodLabel.textContent = `(${currentMood})`;
+
+      let reply = rageCounter > 0 ? nextResponse("rage") : nextResponse(intent);
+      if (rageCounter > 0) rageCounter--;
+
+      if (currentMood === moods.brutal && seriouslyCooldown === 0) {
+        reply += " Seriously.";
+        seriouslyCooldown = 3;
+      }
+
+      if (currentMood === moods.passive) {
+        reply = "Cool. Anyway. " + reply;
+      }
+
+      if (seriouslyCooldown > 0) seriouslyCooldown--;
+
+      addMsg(reply, "bot");
+    }, 300);
+  }
+
+  function resetChat() {
+    messages.innerHTML = "";
+    messageCount = 0;
+    lastIntent = null;
+    repeatCount = 0;
+    rageCounter = 0;
+    seriouslyCooldown = 0;
+    currentMood = moods.sarcastic;
+    addMsg("Chat reset. Personality rebooted. Sadly.", "bot");
+  }
+
+  input.addEventListener("keydown", e => {
+    if (e.key === "Enter") sendMsg();
+  });
+</script>
+
   </script>
 </body>
 </html>
