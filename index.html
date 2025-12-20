@@ -1,1 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Unapologetically Rude Chatbot</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body {
+      margin: 0;
+      height: 100vh;
+      background: linear-gradient(135deg, #ff0080, #7928ca, #00f0ff);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      animation: bgShift 10s infinite alternate;
+    }
 
+    @keyframes bgShift {
+      0% { filter: hue-rotate(0deg); }
+      100% { filter: hue-rotate(90deg); }
+    }
+
+    .chat-container {
+      width: 380px;
+      height: 520px;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(15px);
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .header {
+      padding: 15px;
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #fff;
+      background: linear-gradient(to right, #ff4d4d, #ff9900);
+    }
+
+    .messages {
+      flex: 1;
+      padding: 15px;
+      overflow-y: auto;
+      color: #fff;
+    }
+
+    .msg {
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      max-width: 80%;
+      animation: pop 0.3s ease;
+    }
+
+    @keyframes pop {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .user {
+      background: linear-gradient(135deg, #00f0ff, #0080ff);
+      align-self: flex-end;
+    }
+
+    .bot {
+      background: linear-gradient(135deg, #ff0066, #ffcc00);
+      align-self: flex-start;
+      color: #000;
+      font-weight: 600;
+    }
+
+    .input-area {
+      display: flex;
+      padding: 10px;
+      background: rgba(0,0,0,0.3);
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 12px;
+      outline: none;
+    }
+
+    button {
+      margin-left: 8px;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ff0080, #7928ca);
+      color: #fff;
+      cursor: pointer;
+      font-weight: bold;
+      transition: transform 0.1s;
+    }
+
+    button:hover { transform: scale(1.05); }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="header">💅 RudeBot 3000</div>
+    <div class="messages" id="messages"></div>
+    <div class="input-area">
+      <button onclick="resetChat()">Reset</button>
+      <input type="text" id="input" placeholder="Say something dumb..." />
+      <button onclick="sendMsg()">Send</button>
+    </div>
+  </div>
+
+  <script>
+    const messages = document.getElementById('messages');
+    const input = document.getElementById('input');
+
+    const responses = {
+      greeting: [
+        "Oh great, you can say hi. Gold star.",
+        "Hello. That’s all you got?",
+        "Hey. Try not to waste my time.",
+        "I value you as much as I value a white crayon"
+      ],
+      question: [
+        "You’re asking ME this? That’s concerning.",
+        "That question raised more questions.",
+        "Google was literally right there.",
+        "Do you think I care?"
+      ],
+      short: [
+        "Wow. One word. Impressive laziness.",
+        "Blink twice if that was an accident.",
+        "Minimal effort detected.",
+      ],
+      long: [
+        "I’m not reading all that. Congrats though.",
+        "That was a lot of typing for very little value.",
+        "You could’ve kept that in your notes app.",
+        "Do you think I care???"
+      ],
+      default: [
+        "That ain’t it, chief.",
+        "I refuse to process whatever that was.",
+        "Please reconsider your life choices.",
+        "Your mother is disappointed"
+      ]
+    };
+
+    const responseIndex = {
+      greeting: 0,
+      question: 0,
+      short: 0,
+      long: 0,
+      default: 0
+    };
+
+    function addMsg(text, className) {
+      const div = document.createElement('div');
+      div.className = `msg ${className}`;
+      div.textContent = text;
+      messages.appendChild(div);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function sendMsg() {
+      const text = input.value.trim();
+      if (!text) return;
+      addMsg(text, 'user');
+      input.value = '';
+
+      setTimeout(() => {
+        let category = 'default';
+        if (/hi|hello|hey/i.test(text)) category = 'greeting';
+        else if (text.endsWith('?')) category = 'question';
+        else if (text.split(' ').length <= 2) category = 'short';
+        else if (text.length > 80) category = 'long';
+
+        const pool = responses[category];
+        const idx = responseIndex[category];
+        const reply = pool[idx];
+        responseIndex[category] = (idx + 1) % pool.length;
+        addMsg(reply, 'bot');
+      }, 400);
+    }
+
+    function resetChat() {
+      messages.innerHTML = '';
+      for (let key in responseIndex) responseIndex[key] = 0;
+      addMsg("Chat reset. Try behaving this time.", 'bot');
+    }
+
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter') sendMsg();
+    });
+  </script>
+</body>
+</html>
