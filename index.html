@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Unapologetically Rude Chatbot</title>
+  <title>Raigebait bot</title>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
     body {
@@ -104,7 +104,7 @@
 </head>
 <body>
   <div class="chat-container">
-    <div class="header">💅 RudeBot 3000</div>
+    <div class="header">💅 RudeBot 3000 <span id="mood">(sarcastic)</span></div>
     <div class="messages" id="messages"></div>
     <div class="input-area">
       <button onclick="resetChat()">Reset</button>
@@ -115,39 +115,67 @@
 
   <script>
     const messages = document.getElementById('messages');
+    const moodLabel = document.getElementById('mood');
     const input = document.getElementById('input');
 
     const responses = {
       greeting: [
-        "Oh great, you can say hi. Gold star.",
-        "Hello. That’s all you got?",
-        "Hey. Try not to waste my time.",
-        "I value you as much as I value a white crayon"
+        "Oh great, a greeting. Thrilling.",
+        "We already said hi. Keep up.",
+        "If you greet me one more time, I’m leaving."
       ],
-      question: [
-        "You’re asking ME this? That’s concerning.",
-        "That question raised more questions.",
-        "Google was literally right there.",
+      help: [
+        "Help? From me? That’s your plan?",
+        "Google is right there idiot",
+        "You seem lost. Unsurprising.",
+        "I could help. I won’t.",
+        "Listen carefully. IDAF"
+      ],
+      insult: [
+        "Bold words for someone typing them.",
+        "You really thought that landed.",
+        "I’ve been insulted better by toddlers.",
+        "Yeah right",
+        "Thats the best you got?",
+        "stupid."
+      ],
+      confused: [
+        "Yeah, that confusion checks out.",
+        "You look lost. Emotionally too.",
+        "Thinking is hard, huh?",
         "Do you think I care?"
       ],
       short: [
-        "Wow. One word. Impressive laziness.",
-        "Blink twice if that was an accident.",
-        "Minimal effort detected.",
+        "One word? Incredible effort.",
+        "Say less. Actually say more.",
+        "That’s all?",
+        "Lazy. Dumb. What else are you?"
       ],
       long: [
-        "I’m not reading all that. Congrats though.",
-        "That was a lot of typing for very little value.",
-        "You could’ve kept that in your notes app.",
-        "Do you think I care???"
+        "I’m not reading all that.",
+        "That was a lot of typing for nothing.",
+        "You could’ve summarized. You didn’t.",
+        "That was a waste of electricity"
       ],
       default: [
-        "That ain’t it, chief.",
-        "I refuse to process whatever that was.",
-        "Please reconsider your life choices.",
-        "Your mother is disappointed"
+        "That ain’t it.",
+        "Try again. Or don’t.",
+        "This conversation is declining.",
+        "OH MY GOD WHATS THAT CREATURE",
+        "IDGAF",
+        "Moron",
+        "IDC"
       ]
     };
+
+    const moods = {
+      sarcastic: "sarcastic",
+      brutal: "brutal",
+      passive: "passive"
+    };
+
+    let currentMood = moods.sarcastic;
+    let messageCount = 0;
 
     const responseIndex = {
       greeting: 0,
@@ -170,26 +198,40 @@
       if (!text) return;
       addMsg(text, 'user');
       input.value = '';
+      messageCount++;
 
       setTimeout(() => {
-        let category = 'default';
-        if (/hi|hello|hey/i.test(text)) category = 'greeting';
-        else if (text.endsWith('?')) category = 'question';
-        else if (text.split(' ').length <= 2) category = 'short';
-        else if (text.length > 80) category = 'long';
+        let intent = 'default';
 
-        const pool = responses[category];
-        const idx = responseIndex[category];
-        const reply = pool[idx];
-        responseIndex[category] = (idx + 1) % pool.length;
+        if (/hi|hello|hey/i.test(text)) intent = 'greeting';
+        else if (/help|how do i|what do i/i.test(text)) intent = 'help';
+        else if (/stupid|dumb|idiot|suck|moron|fuck/i.test(text)) intent = 'insult';
+        else if (/why|what|how/i.test(text) && text.endsWith('?')) intent = 'confused';
+        else if (text.split(' ').length <= 2) intent = 'short';
+        else if (text.length > 80) intent = 'long';
+
+        if (messageCount > 6) currentMood = moods.brutal;
+        if (messageCount > 12) currentMood = moods.passive;
+        moodLabel.textContent = `(${currentMood})`;
+
+        const pool = responses[intent];
+        const idx = responseIndex[intent] || 0;
+        let reply = pool[idx];
+
+        if (currentMood === moods.brutal) reply += " Seriously.";
+        if (currentMood === moods.passive) reply = "Cool. Anyway. " + reply;
+
+        responseIndex[intent] = (idx + 1) % pool.length;
         addMsg(reply, 'bot');
-      }, 400);
+      }, 350);
     }
 
     function resetChat() {
       messages.innerHTML = '';
       for (let key in responseIndex) responseIndex[key] = 0;
-      addMsg("Chat reset. Try behaving this time.", 'bot');
+      messageCount = 0;
+      currentMood = moods.sarcastic;
+      addMsg("Chat reset. Personality restored. Unfortunately.", 'bot');
     }
 
     input.addEventListener('keydown', e => {
@@ -198,3 +240,7 @@
   </script>
 </body>
 </html>
+
+</html>
+
+
